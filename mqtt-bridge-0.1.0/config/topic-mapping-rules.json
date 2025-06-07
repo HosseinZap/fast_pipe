@@ -1,0 +1,6 @@
+[
+    {
+      "mqttTopic": "health_data",
+      "kafkaTopic": "health_data"
+    }
+]

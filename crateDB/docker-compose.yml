@@ -1,0 +1,11 @@
+services:
+  cratedb:
+      image: docker.arvancloud.ir/crate:latest
+      container_name: cratedb
+      ports:
+        - "4200:4200"   # CrateDB Admin UI
+        - "5432:5432"   # PostgreSQL wire protocol
+      volumes:
+        - ./init:/docker-entrypoint-initdb.d
+      environment:
+        - CRATE_HEAP_SIZE=1g
