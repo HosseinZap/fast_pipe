@@ -7,5 +7,6 @@ services:
         - "5432:5432"   # PostgreSQL wire protocol
       volumes:
         - ./init:/docker-entrypoint-initdb.d
+        - ./schema:/db/schema:ro
       environment:
         - CRATE_HEAP_SIZE=1g
