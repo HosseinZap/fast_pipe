@@ -1,41 +1,48 @@
-CREATE TABLE IF NOT EXISTS fast_pipe.[HOSPITAL](
-    hospital_id uuid PRIMARY KEY,
-    locat nvarchar(4000),
-    phone varchar(20),
+-- schema/init.sql (CrateDB-friendly)
+
+CREATE SCHEMA IF NOT EXISTS fast_pipe;
+
+CREATE TABLE IF NOT EXISTS fast_pipe.hospital (
+    hospital_id TEXT PRIMARY KEY,
+    locat TEXT,
+    phone TEXT
 );
 
-CREATE TABLE IF NOT EXISTS fast_pipe.[DOCTORS](
-        doctor_id uuid PRIMARY KEY,
-        hospital_id uuid,
-        full_name nvarchar(30),
-        speciality nvarchar(40),
-        phone varchar(20)
+CREATE TABLE IF NOT EXISTS fast_pipe.doctors (
+    doctor_id TEXT PRIMARY KEY,
+    hospital_id TEXT,
+    full_name TEXT,
+    speciality TEXT,
+    phone TEXT
 );
-CREATE TABLE IF NOT EXISTS fast_pipe.[PATIENT](
-        patient_id uuid PRIMARY KEY,
-        patient_name nvarchar(30),
-        phone varchar(20),
-        gov_id varchar(12)
+
+CREATE TABLE IF NOT EXISTS fast_pipe.patient (
+    patient_id TEXT PRIMARY KEY,
+    patient_name TEXT,
+    phone TEXT,
+    gov_id TEXT
 );
-CREATE TABLE IF NOT EXISTS fast_pipe.[DEVICE](
-    device_id uuid PRIMARY KEY,
-    device_name VARCHAR(20),
-    device_type VARCHAR(10),
+
+CREATE TABLE IF NOT EXISTS fast_pipe.device (
+    device_id TEXT PRIMARY KEY,
+    device_name TEXT,
+    device_type TEXT,
     device_status BOOLEAN
 );
-CREATE TABLE IF NOT EXISTS fast_pipe.[ROUTING TABLE](
-    rout_id uuid PRIMARY KEY,
-    device_id uuid,
-    doctor_id uuid,
+
+CREATE TABLE IF NOT EXISTS fast_pipe.routing_table (
+    rout_id TEXT PRIMARY KEY,
+    device_id TEXT,
+    doctor_id TEXT
 );
-CREATE TABLE IF NOT EXISTS fast_pipe.[RECORDS](
-    patient_id uuid NOT NULL,
-    device_id uuid NOT NULL,
-    ts TIMESTAMP WITH tIME ZONE NOT NULL,
+
+CREATE TABLE IF NOT EXISTS fast_pipe.records (
+    patient_id TEXT NOT NULL,
+    device_id  TEXT NOT NULL,
+    ts         TIMESTAMP WITH TIME ZONE NOT NULL,
     heart_rate DOUBLE PRECISION,
-    blood_pressure varchar(10),
+    blood_pressure TEXT,
     blood_oxygen DOUBLE PRECISION,
-    coordinantes GEO_POINT,
-
-
+    coordinates geo_point,
+    PRIMARY KEY (patient_id, device_id, ts)
 );

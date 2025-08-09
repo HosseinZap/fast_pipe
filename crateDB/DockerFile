@@ -1,9 +1,17 @@
 FROM crate:latest
 
-
+# create non-root user and required directories
+RUN useradd -m crateuser \
+ && mkdir -p /crateDB/schema /data \
+ # ensure crate binary and bin dir are executable and accessible
+ && chmod +x /crate /crate/bin 2>/dev/null || true \
+ && chmod +rx /crate/bin/crate 2>/dev/null || true \
+ && chown -R crateuser:crateuser /crateDB /data
 
 COPY docker-entrypoint.sh /docker-entrypoint.sh
-RUN chmod -x /docker-entrypoint.sh
+RUN chmod +x /docker-entrypoint.sh && chown crateuser:crateuser /docker-entrypoint.sh
+
+USER crateuser
 
 ENTRYPOINT ["/docker-entrypoint.sh"]
 CMD ["crate"]
