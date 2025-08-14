@@ -1,0 +1,109 @@
+
+services:
+  mqtt-bridge:
+    image: bridge
+    container_name: bridge
+    ports:
+      - "1883:1883" # Default MQTT port
+    volumes:
+      - ./mqtt-bridge-0.1.0/config:/mqtt-bridge-0.1.0/config
+    environment:
+      - MQTT_BRIDGE_LOG4J_OPTS=-Dlog4j2.configurationFile=file:/mqtt-bridge-0.1.0/config/log4j2.properties
+    depends_on:
+      - kafka
+    networks:
+      - shared_network
+
+  cratedb:
+    image: my-crate:latest
+    container_name: cratedb
+    ports:
+      - "4200:4200" # CrateDB Admin UI
+      - "5432:5432" # PostgreSQL wire protocol
+    volumes:
+      - ./crateDB/init:/docker-entrypoint-initdb.d
+      - ./crateDB/schema:/crateDB/schema:ro
+    environment:
+      - CRATE_HEAP_SIZE=1g
+    networks:
+      - shared_network
+    depends_on:
+      - nifi
+
+  grafana:
+    image: grafana/grafana
+    container_name: grafana
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./grafana/grafana-data:/var/lib/grafana
+    environment:
+      - GF_AUTH_ANONYMOUS_ENABLED=true
+      - GF_AUTH_ANONYMOUS_ORG_ROLE=Admin
+    depends_on:
+      - cratedb
+    networks:
+      - shared_network
+
+  kafka:
+    image: apache/kafka:3.7.0
+    container_name: kafka
+    ports:
+      - "9092:9092"  # Client connections
+      - "9093:9093"  # Controller connections
+      - "19092:19092"
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:9093
+      KAFKA_LISTENERS: PLAINTEXT_INTERNAL://0.0.0.0:9092,PLAINTEXT_EXTERNAL://0.0.0.0:19092,CONTROLLER://0.0.0.0:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT_INTERNAL://kafka:9092,PLAINTEXT_EXTERNAL://localhost:19092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT_EXTERNAL:PLAINTEXT,PLAINTEXT_INTERNAL:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT_EXTERNAL
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+      KAFKA_LOG_RETENTION_HOURS: 168
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      CLUSTER_ID: Mk3OEYBSD34fcwNTJENDM2Qk
+    volumes:
+      - kafka-data:/var/lib/kafka/data
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z localhost 9092"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    networks:
+      - shared_network
+    # depends_on:
+    #   - mqtt-bridge
+
+  nifi:
+    image: apache/nifi:latest
+    container_name: nifi
+    environment:
+      - NIFI_WEB_PROXY_HOST=localhost
+      - NIFI_WEB_HTTPS_PORT=8443
+      - SINGLE_USER_CREDENTIALS_USERNAME=admin
+      - SINGLE_USER_CREDENTIALS_PASSWORD=admin
+      - NIFI_JVM_HEAP_INIT=512m
+      - NIFI_JVM_HEAP_MAX=512m
+    volumes:
+      - nifi_data:/opt/nifi/nifi-current
+    ports:
+      - "8443:8443"
+    networks:
+      - shared_network
+
+networks:
+  shared_network:
+    driver: bridge
+
+volumes:
+  kafka-data:
+  nifi_data:
+    driver: local
