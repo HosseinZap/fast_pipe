@@ -12,6 +12,6 @@ COPY . .
 
 # Make all shell scripts executable if folders exist
 RUN if [ -d bin ]; then find bin -type f -name "*.sh" -exec chmod +x {} \; ; fi \
- && if [ -d docker ]; then find docker -type f -name "*.sh" -exec chmod +x {} \; ; fi
+    && if [ -d docker ]; then find docker -type f -name "*.sh" -exec chmod +x {} \; ; fi
 
-ENTRYPOINT ["bin/mqtt_bridge_run.sh"]
+ENTRYPOINT ["bin/docker/mqtt_bridge_run.sh"]
