@@ -1,1 +1,1 @@
-bin/mqtt_bridge_run.sh --config-file config/application.properties --mapping-rules config/topic-mapping-rules.json
+mqtt-bridge-0.1.0/bin/mqtt_bridge_run.sh --config-file mqtt-bridge-0.1.0/config/application.properties --mapping-rules mqtt-bridge-0.1.0/config/topic-mapping-rules.json
